@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  category  Category  @relation(fields: [categoryId], references: [id])
+  categoryId  Int
+  name        String
+  price       Float
+  description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  carts Cart[]
+  productMedia ProductMedia[]
+
+  @@unique([categoryId, name])
+  @@map("products")
+}
+
+model Category {
+  id  Int @id @default(autoincrement())
+  name  String  @unique
+  products Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("category")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  username  String  
+  password  String
+  carts Cart[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("users")
+}
+
+model Cart {
+  id        Int      @id @default(autoincrement())
+  user  User @relation(fields: [userId], references:[id])
+  userId    Int 
+  product   Product  @relation(fields: [productId], references: [id])
+  productId Int
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, productId])
+  @@map("carts")
+}
+
+model Media {
+  id  Int @id @default(autoincrement())
+  filename     String
+  path         String
+  mimetype     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  productMedia ProductMedia[]
+
+  @@map("media")
+}
+
+model ProductMedia {
+  productId Int
+  product Product @relation(fields: [productId], references:[id], onDelete: Cascade)
+
+  mediaId Int
+  media  Media @relation(fields: [mediaId], references:[id], onDelete: Cascade)
+
+  isPrimary Boolean @default(false)
+  createdAt DateTime  @default(now())
+
+  @@id([productId, mediaId])
+  @@map("product_media")
+}
+
